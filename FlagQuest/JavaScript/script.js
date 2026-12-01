@@ -1,12 +1,5 @@
-// ==========================================
-// FLAGQUEST MAIN JAVASCRIPT
-// ==========================================
-
-
 // PAGE ELEMENTS
-
 const pages = document.querySelectorAll(".page");
-
 const menuButton = document.getElementById("menuButton");
 const closeSidebar = document.getElementById("closeSidebar");
 const sidebar = document.getElementById("sidebar");
@@ -16,7 +9,6 @@ const navButtons = document.querySelectorAll(".nav-button");
 
 
 // GAME MODE POP-UP
-
 const modeSheet = document.getElementById("modeSheet");
 const modeOverlay = document.getElementById("modeOverlay");
 const modeOptions = document.querySelectorAll(".mode-option");
@@ -27,7 +19,6 @@ let selectedMode = "";
 
 
 // GAME ELEMENTS
-
 const questionCounter = document.getElementById("questionCounter");
 const scoreDisplay = document.getElementById("scoreDisplay");
 const progressBar = document.getElementById("progressBar");
@@ -44,7 +35,6 @@ const resultMessage = document.getElementById("resultMessage");
 
 
 // GAME VARIABLES
-
 let countries = [];
 let questions = [];
 let currentQuestion = 0;
@@ -53,10 +43,7 @@ let answered = false;
 let gameLength = 0;
 
 
-// ==========================================
 // PAGE NAVIGATION
-// ==========================================
-
 function showPage(pageId) {
 
     pages.forEach(page => {
@@ -92,10 +79,8 @@ navButtons.forEach(button => {
 });
 
 
-// ==========================================
-// SIDEBAR
-// ==========================================
 
+// SIDEBAR
 menuButton.addEventListener("click", () => {
     sidebar.classList.add("open");
     sidebarOverlay.classList.add("show");
@@ -111,10 +96,8 @@ function closeMenu() {
 }
 
 
-// ==========================================
-// DIFFICULTY SELECTION
-// ==========================================
 
+// DIFFICULTY SELECTION
 const difficultyCards = document.querySelectorAll(".difficulty-card");
 
 difficultyCards.forEach(card => {
@@ -133,10 +116,8 @@ difficultyCards.forEach(card => {
 });
 
 
-// ==========================================
-// OPEN AND CLOSE MODE POP-UP
-// ==========================================
 
+// OPEN AND CLOSE MODE POP-UP
 function openModeSheet() {
 
     modeSheet.classList.add("show");
@@ -158,10 +139,8 @@ function closeModeSheet() {
 modeOverlay.addEventListener("click", closeModeSheet);
 
 
-// ==========================================
-// GAME MODE SELECTION
-// ==========================================
 
+// GAME MODE SELECTION
 modeOptions.forEach(option => {
 
     option.addEventListener("click", () => {
@@ -177,10 +156,8 @@ modeOptions.forEach(option => {
 });
 
 
-// ==========================================
-// GET COUNTRIES BASED ON DIFFICULTY
-// ==========================================
 
+//COUNTRIES BASED ON DIFFICULTY
 function getCountries() {
 
     if (selectedDifficulty === "easy") {
@@ -207,10 +184,7 @@ function getCountries() {
 }
 
 
-// ==========================================
-// SHUFFLE ARRAY
-// ==========================================
-
+// SHUFFLE
 function shuffleArray(array) {
 
     const shuffled = [...array];
@@ -228,10 +202,8 @@ function shuffleArray(array) {
 }
 
 
-// ==========================================
-// START GAME
-// ==========================================
 
+// START GAME
 function startGame() {
 
     countries = shuffleArray(getCountries());
@@ -251,10 +223,8 @@ function startGame() {
 }
 
 
-// ==========================================
-// GET FLAG IMAGE
-// ==========================================
 
+// ALL FLAG IMAGE
 function getFlagURL(countryCode) {
 
     return `https://flagcdn.com/w320/${countryCode}.png`;
@@ -262,10 +232,8 @@ function getFlagURL(countryCode) {
 }
 
 
-// ==========================================
-// DISPLAY QUESTION
-// ==========================================
 
+// DISPLAY QUESTION
 function displayQuestion() {
 
     if (currentQuestion >= questions.length) {
@@ -319,10 +287,8 @@ function displayQuestion() {
 }
 
 
-// ==========================================
-// GET GAME MODE NAME
-// ==========================================
 
+// GAME MODE NAME
 function getModeName() {
 
     const names = {
@@ -338,10 +304,7 @@ function getModeName() {
 }
 
 
-// ==========================================
-// GET RANDOM ANSWER CHOICES
-// ==========================================
-
+// get RANDOM ANSWER CHOICES
 function getRandomChoices(correctCountry) {
 
     const otherCountries = countries.filter(country =>
@@ -357,9 +320,8 @@ function getRandomChoices(correctCountry) {
 }
 
 
-// ==========================================
+
 // CHECK ANSWER
-// ==========================================
 
 function checkAnswer(selectedAnswer, correctAnswer, button) {
 
@@ -412,10 +374,8 @@ function checkAnswer(selectedAnswer, correctAnswer, button) {
 }
 
 
-// ==========================================
-// MODE 1: GUESS THE COUNTRY
-// ==========================================
 
+// MODE 1: GUESS THE COUNTRY
 function renderCountryQuestion(country) {
 
     questionTitle.textContent =
@@ -444,10 +404,8 @@ function renderCountryQuestion(country) {
 }
 
 
-// ==========================================
-// MODE 2: GUESS THE FLAG
-// ==========================================
 
+// MODE 2: GUESS THE FLAG
 function renderFlagQuestion(country) {
 
     questionTitle.textContent =
@@ -483,10 +441,8 @@ function renderFlagQuestion(country) {
 }
 
 
-// ==========================================
-// MODE 3: TYPE IT
-// ==========================================
 
+// MODE 3: TYPE IT
 function renderTypeQuestion(country) {
 
     questionTitle.textContent =
@@ -537,10 +493,8 @@ function renderTypeQuestion(country) {
 }
 
 
-// ==========================================
-// MODE 4: FLIP IT
-// ==========================================
 
+// MODE 4: FLIP IT
 function renderFlipQuestion(country) {
 
     questionTitle.textContent =
@@ -607,10 +561,8 @@ function renderFlipQuestion(country) {
 }
 
 
-// ==========================================
-// MODE 5: SPELL IT
-// ==========================================
 
+// MODE 5: SPELL IT
 function renderSpellQuestion(country) {
 
     questionTitle.textContent =
@@ -664,10 +616,8 @@ function renderSpellQuestion(country) {
 }
 
 
-// ==========================================
-// CHECK TYPED ANSWERS
-// ==========================================
 
+// CHECK TYPED ANSWERS
 function checkTypedAnswer(isCorrect, correctAnswer) {
 
     if (answered) return;
@@ -703,10 +653,8 @@ function checkTypedAnswer(isCorrect, correctAnswer) {
 }
 
 
-// ==========================================
-// NEXT QUESTION
-// ==========================================
 
+// NEXT
 nextButton.addEventListener("click", () => {
 
     if (!answered) return;
@@ -718,10 +666,8 @@ nextButton.addEventListener("click", () => {
 });
 
 
-// ==========================================
-// SHOW RESULTS
-// ==========================================
 
+// SHOW RESULTS
 function showResults() {
 
     showPage("resultsPage");
@@ -745,19 +691,14 @@ function showResults() {
 }
 
 
-// ==========================================
 // PLAY AGAIN
-// ==========================================
-
 document.getElementById("playAgainButton").addEventListener("click", () => {
     startGame();
 });
 
 
-// ==========================================
-// BACK TO HOME
-// ==========================================
 
+// BACK TO HOME
 document.getElementById("backToHome").addEventListener("click", () => {
     showPage("homePage");
 });
@@ -767,10 +708,8 @@ document.getElementById("resultHomeButton").addEventListener("click", () => {
 });
 
 
-// ==========================================
-// LIGHT MODE SETTING
-// ==========================================
 
+// LIGHT MODE SETTING
 const themeToggle = document.getElementById("themeToggle");
 
 function applyTheme(isLight) {

@@ -569,39 +569,114 @@ body.light-mode {
 }
 
 /* RESPONSIVE DESIGN */
-
 @media (max-width: 600px) {
 
+    /* HOME PAGE */
     .home-content {
-        margin-top: 35px;
+        padding: 10px 15px 25px;
+        margin-top: -15px;
     }
 
-    .difficulty-container {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        margin-top: 40px;
+    .home-content h1 {
+        font-size: 36px;
+        margin-top: 0;
+        margin-bottom: 25px;
     }
 
-    .difficulty-card {
-        min-height: 105px;
+    .small-heading {
+        margin-bottom: 5px;
+    }
+
+    .home-description {
+        margin-top: 0;
+        margin-bottom: 25px;
+    }
+
+    /* DIFFICULTY SELECTION */
+.difficulty-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 55px;
+    width: 100%;
+}
+
+.difficulty-card {
+    width: 100%;
+    min-height: 65px;
+    padding: 10px 15px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.difficulty-name {
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.difficulty-count {
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+
+    /* CONTENT PAGES */
+    .content-container {
+        padding: 20px 15px;
+    }
+
+    /* GAME PAGE */
+    .game-container {
+        padding: 15px;
+    }
+
+    .game-top {
+        gap: 10px;
+    }
+
+    .game-information {
+        font-size: 12px;
+    }
+
+    .question-container {
+        padding: 15px;
+    }
+
+    .question-container h2 {
+        font-size: 20px;
+    }
+
+    .question-flag {
+        max-width: 100%;
+        height: auto;
     }
 
     .answer-area {
         grid-template-columns: 1fr;
-    }
-
-    .game-information {
         gap: 10px;
-        font-size: 12px;
     }
 
+    /* RESULTS PAGE */
+    .results-container {
+        padding: 20px 15px;
+    }
+
+    .result-card {
+        padding: 20px;
+    }
+
+    /* MODE POP-UP */
     .mode-sheet {
-        padding-left: 22px;
-        padding-right: 22px;
+        padding: 20px 15px;
     }
 
     .mode-option {
-        min-height: 68px;
-        font-size: 18px;
+        padding: 12px;
     }
 }
