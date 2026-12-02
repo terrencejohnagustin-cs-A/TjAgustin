@@ -1,733 +1,830 @@
-// PAGE ELEMENTS
-const pages = document.querySelectorAll(".page");
-const menuButton = document.getElementById("menuButton");
-const closeSidebar = document.getElementById("closeSidebar");
-const sidebar = document.getElementById("sidebar");
-const sidebarOverlay = document.getElementById("sidebarOverlay");
 
-const navButtons = document.querySelectorAll(".nav-button");
-
-
-// GAME MODE POP-UP
-const modeSheet = document.getElementById("modeSheet");
-const modeOverlay = document.getElementById("modeOverlay");
-const modeOptions = document.querySelectorAll(".mode-option");
-const selectedDifficultyText = document.getElementById("selectedDifficultyText");
-
-let selectedDifficulty = "";
-let selectedMode = "";
-
-
-// GAME ELEMENTS
-const questionCounter = document.getElementById("questionCounter");
-const scoreDisplay = document.getElementById("scoreDisplay");
-const progressBar = document.getElementById("progressBar");
-
-const questionTitle = document.getElementById("questionTitle");
-const questionFlag = document.getElementById("questionFlag");
-const answerArea = document.getElementById("answerArea");
-const feedbackMessage = document.getElementById("feedbackMessage");
-const nextButton = document.getElementById("nextButton");
-const gameModeLabel = document.getElementById("gameModeLabel");
-
-const finalScore = document.getElementById("finalScore");
-const resultMessage = document.getElementById("resultMessage");
-
-
-// GAME VARIABLES
-let countries = [];
-let questions = [];
-let currentQuestion = 0;
-let score = 0;
-let answered = false;
-let gameLength = 0;
-
-
-// PAGE NAVIGATION
-function showPage(pageId) {
-
-    pages.forEach(page => {
-        page.classList.remove("active");
-    });
-
-    const selectedPage = document.getElementById(pageId);
-
-    if (selectedPage) {
-        selectedPage.classList.add("active");
-    }
-
-    sidebar.classList.remove("open");
-    sidebarOverlay.classList.remove("show");
-
-    navButtons.forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === pageId
-        );
-    });
-
-    window.scrollTo(0, 0);
-}
-
-
-navButtons.forEach(button => {
-
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
-
-});
-
-
-
-// SIDEBAR
-menuButton.addEventListener("click", () => {
-    sidebar.classList.add("open");
-    sidebarOverlay.classList.add("show");
-});
-
-closeSidebar.addEventListener("click", closeMenu);
-
-sidebarOverlay.addEventListener("click", closeMenu);
-
-function closeMenu() {
-    sidebar.classList.remove("open");
-    sidebarOverlay.classList.remove("show");
-}
-
-
-
-// DIFFICULTY SELECTION
-const difficultyCards = document.querySelectorAll(".difficulty-card");
-
-difficultyCards.forEach(card => {
-
-    card.addEventListener("click", () => {
-
-        selectedDifficulty = card.dataset.difficulty;
-
-        selectedDifficultyText.textContent =
-            card.querySelector(".difficulty-name").textContent;
-
-        openModeSheet();
-
-    });
-
-});
-
-
-
-// OPEN AND CLOSE MODE POP-UP
-function openModeSheet() {
-
-    modeSheet.classList.add("show");
-    modeOverlay.classList.add("show");
-
-    modeSheet.setAttribute("aria-hidden", "false");
-
-}
-
-function closeModeSheet() {
-
-    modeSheet.classList.remove("show");
-    modeOverlay.classList.remove("show");
-
-    modeSheet.setAttribute("aria-hidden", "true");
-
-}
-
-modeOverlay.addEventListener("click", closeModeSheet);
-
-
-
-// GAME MODE SELECTION
-modeOptions.forEach(option => {
-
-    option.addEventListener("click", () => {
-
-        selectedMode = option.dataset.mode;
-
-        closeModeSheet();
-
-        startGame();
-
-    });
-
-});
-
-
-
-//COUNTRIES BASED ON DIFFICULTY
-function getCountries() {
-
-    if (selectedDifficulty === "easy") {
-        return [...easyCountries];
-    }
-
-    if (selectedDifficulty === "normal") {
-        return [...normalCountries];
-    }
-
-    if (selectedDifficulty === "hard") {
-        return [...hardCountries];
-    }
-
-    if (selectedDifficulty === "all") {
-        return [
-            ...easyCountries,
-            ...normalCountries,
-            ...hardCountries
-        ];
-    }
-
-    return [];
-}
-
-
-// SHUFFLE
-function shuffleArray(array) {
-
-    const shuffled = [...array];
-
-    for (let i = shuffled.length - 1; i > 0; i--) {
-
-        const randomIndex = Math.floor(Math.random() * (i + 1));
-
-        [shuffled[i], shuffled[randomIndex]] =
-            [shuffled[randomIndex], shuffled[i]];
-
-    }
-
-    return shuffled;
-}
-
-
-
-// START GAME
-function startGame() {
-
-    countries = shuffleArray(getCountries());
-
-    gameLength = countries.length;
-
-    questions = countries.slice(0, gameLength);
-
-    currentQuestion = 0;
-    score = 0;
-    answered = false;
-
-    showPage("gamePage");
-
-    displayQuestion();
-
-}
-
-
-
-// ALL FLAG IMAGE
-function getFlagURL(countryCode) {
-
-    return `https://flagcdn.com/w320/${countryCode}.png`;
-
-}
-
-
-
-// DISPLAY QUESTION
-function displayQuestion() {
-
-    if (currentQuestion >= questions.length) {
-        showResults();
+document.addEventListener("DOMContentLoaded", () => {
+
+    // PAGE ELEMENTS
+    const pages = document.querySelectorAll(".page");
+    const navButtons = document.querySelectorAll(".nav-button");
+    const headerBrand = document.querySelector(".header-brand");
+
+    // GAME MODE POP-UP
+    const modeSheet = document.getElementById("modeSheet");
+    const modeOverlay = document.getElementById("modeOverlay");
+    const modeOptions = document.querySelectorAll(".mode-option");
+    const selectedDifficultyText =
+        document.getElementById("selectedDifficultyText");
+
+    let selectedDifficulty = "";
+    let selectedMode = "";
+
+    // GAME ELEMENTS
+    const questionCounter = document.getElementById("questionCounter");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const progressBar = document.getElementById("progressBar");
+
+    const questionTitle = document.getElementById("questionTitle");
+    const questionFlag = document.getElementById("questionFlag");
+    const answerArea = document.getElementById("answerArea");
+    const feedbackMessage = document.getElementById("feedbackMessage");
+    const nextButton = document.getElementById("nextButton");
+    const gameModeLabel = document.getElementById("gameModeLabel");
+
+    const finalScore = document.getElementById("finalScore");
+    const resultMessage = document.getElementById("resultMessage");
+
+    // GAME VARIABLES
+    let countries = [];
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let gameLength = 0;
+
+    // CHECK REQUIRED ELEMENTS
+    const requiredElements = {
+        modeSheet,
+        modeOverlay,
+        selectedDifficultyText,
+        questionCounter,
+        scoreDisplay,
+        progressBar,
+        questionTitle,
+        questionFlag,
+        answerArea,
+        feedbackMessage,
+        nextButton,
+        gameModeLabel,
+        finalScore,
+        resultMessage
+    };
+
+    const missingElements = Object.entries(requiredElements)
+        .filter(([, element]) => !element)
+        .map(([name]) => name);
+
+    if (missingElements.length > 0) {
+        console.error("Missing HTML elements:", missingElements);
         return;
     }
 
-    answered = false;
+    // PAGE NAVIGATION
+    function showPage(pageId) {
 
-    nextButton.disabled = true;
-    feedbackMessage.textContent = "";
-    answerArea.innerHTML = "";
+        pages.forEach(page => {
+            page.classList.remove("active");
+        });
 
-    const country = questions[currentQuestion];
+        const selectedPage = document.getElementById(pageId);
 
-    questionCounter.textContent =
-        `Question ${currentQuestion + 1} / ${gameLength}`;
-
-    scoreDisplay.textContent = `Score: ${score}`;
-
-    progressBar.style.width =
-        `${(currentQuestion / gameLength) * 100}%`;
-
-    questionFlag.style.display = "block";
-
-    questionFlag.src = getFlagURL(country.code);
-    questionFlag.alt = "Country flag";
-
-    gameModeLabel.textContent = getModeName();
-
-    if (selectedMode === "country") {
-        renderCountryQuestion(country);
-    }
-
-    else if (selectedMode === "flag") {
-        renderFlagQuestion(country);
-    }
-
-    else if (selectedMode === "type") {
-        renderTypeQuestion(country);
-    }
-
-    else if (selectedMode === "flip") {
-        renderFlipQuestion(country);
-    }
-
-    else if (selectedMode === "spell") {
-        renderSpellQuestion(country);
-    }
-
-}
-
-
-
-// GAME MODE NAME
-function getModeName() {
-
-    const names = {
-        country: "Guess the Country",
-        flag: "Guess the Flag",
-        type: "Type It",
-        flip: "Flip It",
-        spell: "Spell It"
-    };
-
-    return names[selectedMode] || "FlagQuest";
-
-}
-
-
-// get RANDOM ANSWER CHOICES
-function getRandomChoices(correctCountry) {
-
-    const otherCountries = countries.filter(country =>
-        country.code !== correctCountry.code
-    );
-
-    const randomChoices = shuffleArray(otherCountries).slice(0, 3);
-
-    randomChoices.push(correctCountry);
-
-    return shuffleArray(randomChoices);
-
-}
-
-
-
-// CHECK ANSWER
-
-function checkAnswer(selectedAnswer, correctAnswer, button) {
-
-    if (answered) return;
-
-    answered = true;
-
-    const buttons = answerArea.querySelectorAll(".answer-option");
-
-    buttons.forEach(answerButton => {
-        answerButton.disabled = true;
-    });
-
-    if (selectedAnswer === correctAnswer) {
-
-        score++;
-
-        feedbackMessage.textContent = "Correct answer!";
-        feedbackMessage.style.color = "#32b879";
-
-        if (button) {
-            button.classList.add("correct");
+        if (!selectedPage) {
+            console.error("Page not found:", pageId);
+            return;
         }
 
-    } else {
+        selectedPage.classList.add("active");
 
-        feedbackMessage.textContent =
-            `Incorrect! The answer is ${correctAnswer}.`;
+        navButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.page === pageId
+            );
+        });
 
-        feedbackMessage.style.color = "#e45d69";
+        window.scrollTo(0, 0);
+    }
 
-        if (button) {
-            button.classList.add("incorrect");
-        }
+    navButtons.forEach(button => {
 
-        buttons.forEach(answerButton => {
+        button.addEventListener("click", () => {
 
-            if (answerButton.dataset.answer === correctAnswer) {
-                answerButton.classList.add("correct");
+            if (button.dataset.page) {
+                showPage(button.dataset.page);
             }
 
         });
 
+    });
+
+    // FLAGQUEST LOGO
+    if (headerBrand) {
+
+        headerBrand.addEventListener("click", event => {
+
+            event.preventDefault();
+            showPage("homePage");
+
+        });
+
     }
 
-    scoreDisplay.textContent = `Score: ${score}`;
+    // DIFFICULTY SELECTION
+    const difficultyCards =
+        document.querySelectorAll(".difficulty-card");
 
-    nextButton.disabled = false;
+    difficultyCards.forEach(card => {
 
-}
+        card.addEventListener("click", () => {
 
+            selectedDifficulty = card.dataset.difficulty;
 
+            const difficultyName =
+                card.querySelector(".difficulty-number");
 
-// MODE 1: GUESS THE COUNTRY
-function renderCountryQuestion(country) {
+            const difficultyLabel =
+                card.querySelector(".difficulty-level");
 
-    questionTitle.textContent =
-        "What country does this flag belong to?";
+            selectedDifficultyText.textContent =
+                difficultyLabel
+                    ? difficultyLabel.textContent
+                    : selectedDifficulty;
 
-    questionFlag.style.display = "block";
+            if (difficultyName) {
+                selectedDifficultyText.textContent +=
+                    " - " + difficultyName.textContent;
+            }
 
-    const choices = getRandomChoices(country);
+            openModeSheet();
 
-    choices.forEach(choice => {
-
-        const button = document.createElement("button");
-
-        button.className = "answer-option";
-        button.textContent = choice.name;
-        button.dataset.answer = choice.name;
-
-        button.addEventListener("click", () => {
-            checkAnswer(choice.name, country.name, button);
         });
-
-        answerArea.appendChild(button);
 
     });
 
-}
+    // OPEN AND CLOSE MODE POP-UP
+    function openModeSheet() {
 
+        modeSheet.classList.add("show");
+        modeOverlay.classList.add("show");
 
+        modeSheet.setAttribute("aria-hidden", "false");
 
-// MODE 2: GUESS THE FLAG
-function renderFlagQuestion(country) {
+    }
 
-    questionTitle.textContent =
-        `Which flag belongs to ${country.name}?`;
+    function closeModeSheet() {
 
-    questionFlag.style.display = "none";
+        modeSheet.classList.remove("show");
+        modeOverlay.classList.remove("show");
 
-    const choices = getRandomChoices(country);
+        modeSheet.setAttribute("aria-hidden", "true");
 
-    choices.forEach(choice => {
+    }
 
-        const button = document.createElement("button");
+    modeOverlay.addEventListener("click", closeModeSheet);
 
-        button.className = "answer-option";
-        button.dataset.answer = choice.name;
+    // GAME MODE SELECTION
+    modeOptions.forEach(option => {
 
-        const flagImage = document.createElement("img");
+        option.addEventListener("click", () => {
 
-        flagImage.src = getFlagURL(choice.code);
-        flagImage.alt = "Flag";
-        flagImage.className = "answer-flag";
+            selectedMode = option.dataset.mode;
 
-        button.appendChild(flagImage);
+            const validModes = [
+                "country",
+                "flag",
+                "type",
+                "flip",
+                "spell"
+            ];
 
-        button.addEventListener("click", () => {
-            checkAnswer(choice.name, country.name, button);
+            if (!validModes.includes(selectedMode)) {
+                console.error("Invalid game mode:", selectedMode);
+                return;
+            }
+
+            closeModeSheet();
+            startGame();
+
         });
-
-        answerArea.appendChild(button);
 
     });
 
-}
+    // GET COUNTRIES BASED ON DIFFICULTY
+    function getCountries() {
 
+        const easy = typeof easyCountries !== "undefined"
+            ? easyCountries
+            : [];
 
+        const normal = typeof normalCountries !== "undefined"
+            ? normalCountries
+            : [];
 
-// MODE 3: TYPE IT
-function renderTypeQuestion(country) {
+        const hard = typeof hardCountries !== "undefined"
+            ? hardCountries
+            : [];
 
-    questionTitle.textContent =
-        "Type the name of this country.";
+        if (selectedDifficulty === "easy") {
+            return [...easy];
+        }
 
-    questionFlag.style.display = "block";
+        if (selectedDifficulty === "normal") {
+            return [...normal];
+        }
 
-    const input = document.createElement("input");
+        if (selectedDifficulty === "hard") {
+            return [...hard];
+        }
 
-    input.type = "text";
-    input.className = "answer-input";
-    input.placeholder = "Enter country name";
-    input.autocomplete = "off";
+        if (selectedDifficulty === "all") {
+            return [...easy, ...normal, ...hard];
+        }
 
-    const submitButton = document.createElement("button");
+        return [];
+    }
 
-    submitButton.className = "primary-button";
-    submitButton.textContent = "Submit Answer";
+    // SHUFFLE ARRAY
+    function shuffleArray(array) {
 
-    submitButton.addEventListener("click", () => {
+        const shuffled = [...array];
 
-        const userAnswer = input.value.trim();
+        for (let i = shuffled.length - 1; i > 0; i--) {
 
-        if (userAnswer === "") {
-            feedbackMessage.textContent = "Please enter an answer.";
-            feedbackMessage.style.color = "#e45d69";
+            const randomIndex =
+                Math.floor(Math.random() * (i + 1));
+
+            [shuffled[i], shuffled[randomIndex]] =
+                [shuffled[randomIndex], shuffled[i]];
+
+        }
+
+        return shuffled;
+    }
+
+    // START GAME
+    function startGame() {
+
+        countries = getCountries();
+
+        if (countries.length === 0) {
+
+            alert(
+                "No countries were found. Please check your country data files."
+            );
+
+            console.error("Country data is empty.");
+            return;
+
+        }
+
+        const invalidCountry = countries.find(country =>
+            !country.name || !country.code
+        );
+
+        if (invalidCountry) {
+
+            alert(
+                "A country in your data is missing its name or country code."
+            );
+
+            console.error("Invalid country data:", invalidCountry);
+            return;
+
+        }
+
+        countries = shuffleArray(countries);
+
+        gameLength = countries.length;
+        questions = [...countries];
+
+        currentQuestion = 0;
+        score = 0;
+        answered = false;
+
+        showPage("gamePage");
+        displayQuestion();
+
+    }
+
+    // FLAG IMAGE URL
+    function getFlagURL(countryCode) {
+
+        return `https://flagcdn.com/w320/${String(countryCode).toLowerCase()}.png`;
+
+    }
+
+    // DISPLAY QUESTION
+    function displayQuestion() {
+
+        if (currentQuestion >= questions.length) {
+            showResults();
             return;
         }
 
-        const isCorrect =
-            userAnswer.toLowerCase() === country.name.toLowerCase();
+        answered = false;
 
-        checkTypedAnswer(isCorrect, country.name);
+        nextButton.disabled = true;
+        feedbackMessage.textContent = "";
+        answerArea.innerHTML = "";
 
-    });
+        const country = questions[currentQuestion];
 
-    input.addEventListener("keydown", event => {
+        questionCounter.textContent =
+            `Question ${currentQuestion + 1} / ${gameLength}`;
 
-        if (event.key === "Enter") {
-            submitButton.click();
+        scoreDisplay.textContent = `Score: ${score}`;
+
+        progressBar.style.width =
+            `${(currentQuestion / gameLength) * 100}%`;
+
+        questionFlag.style.display = "block";
+        questionFlag.src = getFlagURL(country.code);
+        questionFlag.alt = `${country.name} flag`;
+
+        gameModeLabel.textContent = getModeName();
+
+        switch (selectedMode) {
+
+            case "country":
+                renderCountryQuestion(country);
+                break;
+
+            case "flag":
+                renderFlagQuestion(country);
+                break;
+
+            case "type":
+                renderTypeQuestion(country);
+                break;
+
+            case "flip":
+                renderFlipQuestion(country);
+                break;
+
+            case "spell":
+                renderSpellQuestion(country);
+                break;
+
+            default:
+                console.error("Unknown game mode:", selectedMode);
+
         }
 
-    });
+    }
 
-    answerArea.appendChild(input);
-    answerArea.appendChild(submitButton);
+    // GAME MODE NAME
+    function getModeName() {
 
-}
+        const names = {
+            country: "Guess the Country",
+            flag: "Guess the Flag",
+            type: "Type It",
+            flip: "Flip It",
+            spell: "Spell It"
+        };
 
+        return names[selectedMode] || "FlagQuest";
 
+    }
 
-// MODE 4: FLIP IT
-function renderFlipQuestion(country) {
+    // RANDOM ANSWER CHOICES
+    function getRandomChoices(correctCountry) {
 
-    questionTitle.textContent =
-        "Look at the flag and reveal the country name.";
+        const otherCountries = countries.filter(country =>
+            country.code !== correctCountry.code
+        );
 
-    questionFlag.style.display = "block";
+        const randomChoices =
+            shuffleArray(otherCountries).slice(0, 3);
 
-    const revealButton = document.createElement("button");
+        randomChoices.push(correctCountry);
 
-    revealButton.className = "primary-button";
-    revealButton.textContent = "Reveal Answer";
+        return shuffleArray(randomChoices);
 
-    revealButton.addEventListener("click", () => {
+    }
+
+    // CHECK MULTIPLE-CHOICE ANSWER
+    function checkAnswer(selectedAnswer, correctAnswer, button) {
 
         if (answered) return;
 
         answered = true;
 
-        feedbackMessage.textContent =
-            `The country is ${country.name}.`;
+        const buttons =
+            answerArea.querySelectorAll(".answer-option");
 
-        feedbackMessage.style.color = "var(--accent)";
+        buttons.forEach(answerButton => {
+            answerButton.disabled = true;
+        });
 
-        const correctButton = document.createElement("button");
-
-        correctButton.className = "answer-option";
-        correctButton.textContent = "I knew it";
-        correctButton.addEventListener("click", () => {
+        if (selectedAnswer === correctAnswer) {
 
             score++;
-            scoreDisplay.textContent = `Score: ${score}`;
 
-            feedbackMessage.textContent = "Point awarded!";
-            correctButton.disabled = true;
-            incorrectButton.disabled = true;
+            feedbackMessage.textContent = "Correct answer!";
+            feedbackMessage.style.color = "#32b879";
 
-            nextButton.disabled = false;
+            if (button) {
+                button.classList.add("correct");
+            }
 
-        });
-
-        const incorrectButton = document.createElement("button");
-
-        incorrectButton.className = "answer-option";
-        incorrectButton.textContent = "I didn't know";
-        incorrectButton.addEventListener("click", () => {
+        } else {
 
             feedbackMessage.textContent =
-                `The correct answer is ${country.name}.`;
+                `Incorrect! The answer is ${correctAnswer}.`;
 
-            correctButton.disabled = true;
-            incorrectButton.disabled = true;
+            feedbackMessage.style.color = "#e45d69";
 
-            nextButton.disabled = false;
+            if (button) {
+                button.classList.add("incorrect");
+            }
+
+            buttons.forEach(answerButton => {
+
+                if (answerButton.dataset.answer === correctAnswer) {
+                    answerButton.classList.add("correct");
+                }
+
+            });
+
+        }
+
+        scoreDisplay.textContent = `Score: ${score}`;
+
+        nextButton.disabled = false;
+
+    }
+
+    // MODE 1: GUESS THE COUNTRY
+    function renderCountryQuestion(country) {
+
+        questionTitle.textContent =
+            "What country does this flag belong to?";
+
+        questionFlag.style.display = "block";
+
+        const choices = getRandomChoices(country);
+
+        choices.forEach(choice => {
+
+            const button = document.createElement("button");
+
+            button.className = "answer-option";
+            button.textContent = choice.name;
+            button.dataset.answer = choice.name;
+
+            button.addEventListener("click", () => {
+
+                checkAnswer(choice.name, country.name, button);
+
+            });
+
+            answerArea.appendChild(button);
 
         });
 
-        answerArea.appendChild(correctButton);
-        answerArea.appendChild(incorrectButton);
+    }
 
-    });
+    // MODE 2: GUESS THE FLAG
+    function renderFlagQuestion(country) {
 
-    answerArea.appendChild(revealButton);
+        questionTitle.textContent =
+            `Which flag belongs to ${country.name}?`;
 
-}
+        questionFlag.style.display = "none";
 
+        const choices = getRandomChoices(country);
 
+        choices.forEach(choice => {
 
-// MODE 5: SPELL IT
-function renderSpellQuestion(country) {
+            const button = document.createElement("button");
 
-    questionTitle.textContent =
-        "Spell the name of the country.";
+            button.className = "answer-option";
+            button.dataset.answer = choice.name;
 
-    questionFlag.style.display = "block";
+            const flagImage = document.createElement("img");
 
-    const input = document.createElement("input");
+            flagImage.src = getFlagURL(choice.code);
+            flagImage.alt = `${choice.name} flag`;
+            flagImage.className = "answer-flag";
 
-    input.type = "text";
-    input.className = "answer-input";
-    input.placeholder = "Spell the country name";
-    input.autocomplete = "off";
+            button.appendChild(flagImage);
 
-    const submitButton = document.createElement("button");
+            button.addEventListener("click", () => {
 
-    submitButton.className = "primary-button";
-    submitButton.textContent = "Check Spelling";
+                checkAnswer(choice.name, country.name, button);
 
-    submitButton.addEventListener("click", () => {
+            });
 
-        const userAnswer = input.value.trim();
+            answerArea.appendChild(button);
 
-        if (userAnswer === "") {
-            feedbackMessage.textContent = "Please enter your answer.";
+        });
+
+    }
+
+    // MODE 3: TYPE IT
+    function renderTypeQuestion(country) {
+
+        questionTitle.textContent =
+            "Type the name of this country.";
+
+        questionFlag.style.display = "block";
+
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.className = "answer-input";
+        input.placeholder = "Enter country name";
+        input.autocomplete = "off";
+
+        const submitButton = document.createElement("button");
+
+        submitButton.className = "primary-button";
+        submitButton.textContent = "Submit Answer";
+
+        submitButton.addEventListener("click", () => {
+
+            const userAnswer = input.value.trim();
+
+            if (!userAnswer) {
+
+                feedbackMessage.textContent = "Please enter an answer.";
+                feedbackMessage.style.color = "#e45d69";
+                return;
+
+            }
+
+            const isCorrect =
+                userAnswer.toLowerCase() === country.name.toLowerCase();
+
+            checkTypedAnswer(isCorrect, country.name);
+
+        });
+
+        input.addEventListener("keydown", event => {
+
+            if (event.key === "Enter") {
+                submitButton.click();
+            }
+
+        });
+
+        answerArea.append(input, submitButton);
+
+    }
+
+    // MODE 4: FLIP IT
+    function renderFlipQuestion(country) {
+
+        questionTitle.textContent =
+            "Look at the flag and reveal the country name.";
+
+        questionFlag.style.display = "block";
+
+        const revealButton = document.createElement("button");
+
+        revealButton.className = "primary-button";
+        revealButton.textContent = "Reveal Answer";
+
+        revealButton.addEventListener("click", () => {
+
+            if (answered) return;
+
+            revealButton.disabled = true;
+
+            feedbackMessage.textContent =
+                `The country is ${country.name}.`;
+
+            feedbackMessage.style.color = "var(--accent)";
+
+            const correctButton = document.createElement("button");
+
+            correctButton.className = "answer-option";
+            correctButton.textContent = "I knew it";
+
+            const incorrectButton = document.createElement("button");
+
+            incorrectButton.className = "answer-option";
+            incorrectButton.textContent = "I didn't know";
+
+            correctButton.addEventListener("click", () => {
+
+                if (answered) return;
+
+                answered = true;
+                score++;
+
+                scoreDisplay.textContent = `Score: ${score}`;
+
+                feedbackMessage.textContent = "Point awarded!";
+
+                correctButton.disabled = true;
+                incorrectButton.disabled = true;
+
+                nextButton.disabled = false;
+
+            });
+
+            incorrectButton.addEventListener("click", () => {
+
+                if (answered) return;
+
+                answered = true;
+
+                feedbackMessage.textContent =
+                    `The correct answer is ${country.name}.`;
+
+                correctButton.disabled = true;
+                incorrectButton.disabled = true;
+
+                nextButton.disabled = false;
+
+            });
+
+            answerArea.append(correctButton, incorrectButton);
+
+        });
+
+        answerArea.appendChild(revealButton);
+
+    }
+
+    // MODE 5: SPELL IT
+    function renderSpellQuestion(country) {
+
+        questionTitle.textContent =
+            "Spell the name of the country.";
+
+        questionFlag.style.display = "block";
+
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.className = "answer-input";
+        input.placeholder = "Spell the country name";
+        input.autocomplete = "off";
+
+        const submitButton = document.createElement("button");
+
+        submitButton.className = "primary-button";
+        submitButton.textContent = "Check Spelling";
+
+        submitButton.addEventListener("click", () => {
+
+            const userAnswer = input.value.trim();
+
+            if (!userAnswer) {
+
+                feedbackMessage.textContent = "Please enter your answer.";
+                feedbackMessage.style.color = "#e45d69";
+                return;
+
+            }
+
+            const normalize = value =>
+                value.toLowerCase().replace(/[^a-z]/g, "");
+
+            const isCorrect =
+                normalize(userAnswer) === normalize(country.name);
+
+            checkTypedAnswer(isCorrect, country.name);
+
+        });
+
+        input.addEventListener("keydown", event => {
+
+            if (event.key === "Enter") {
+                submitButton.click();
+            }
+
+        });
+
+        answerArea.append(input, submitButton);
+
+    }
+
+    // CHECK TYPED ANSWERS
+    function checkTypedAnswer(isCorrect, correctAnswer) {
+
+        if (answered) return;
+
+        answered = true;
+
+        if (isCorrect) {
+
+            score++;
+
+            feedbackMessage.textContent = "Correct answer!";
+            feedbackMessage.style.color = "#32b879";
+
+        } else {
+
+            feedbackMessage.textContent =
+                `Incorrect! The answer is ${correctAnswer}.`;
+
             feedbackMessage.style.color = "#e45d69";
-            return;
+
         }
 
-        const normalize = value =>
-            value.toLowerCase().replace(/[^a-z]/g, "");
+        scoreDisplay.textContent = `Score: ${score}`;
 
-        const isCorrect =
-            normalize(userAnswer) === normalize(country.name);
+        const input = answerArea.querySelector("input");
+        const button = answerArea.querySelector("button");
 
-        checkTypedAnswer(isCorrect, country.name);
+        if (input) input.disabled = true;
+        if (button) button.disabled = true;
+
+        nextButton.disabled = false;
+
+    }
+
+    // NEXT QUESTION
+    nextButton.addEventListener("click", () => {
+
+        if (!answered) return;
+
+        currentQuestion++;
+        displayQuestion();
 
     });
 
-    input.addEventListener("keydown", event => {
+    // SHOW RESULTS
+    function showResults() {
 
-        if (event.key === "Enter") {
-            submitButton.click();
+        showPage("resultsPage");
+
+        finalScore.textContent = `${score} / ${gameLength}`;
+
+        const percentage = (score / gameLength) * 100;
+
+        if (percentage >= 80) {
+
+            resultMessage.textContent = "Excellent work!";
+
+        } else if (percentage >= 50) {
+
+            resultMessage.textContent =
+                "Good job! Keep practicing.";
+
+        } else {
+
+            resultMessage.textContent =
+                "Keep learning and try again!";
+
         }
 
-    });
-
-    answerArea.appendChild(input);
-    answerArea.appendChild(submitButton);
-
-}
-
-
-
-// CHECK TYPED ANSWERS
-function checkTypedAnswer(isCorrect, correctAnswer) {
-
-    if (answered) return;
-
-    answered = true;
-
-    if (isCorrect) {
-
-        score++;
-
-        feedbackMessage.textContent = "Correct answer!";
-        feedbackMessage.style.color = "#32b879";
-
-    } else {
-
-        feedbackMessage.textContent =
-            `Incorrect! The answer is ${correctAnswer}.`;
-
-        feedbackMessage.style.color = "#e45d69";
+        progressBar.style.width = "100%";
 
     }
 
-    scoreDisplay.textContent = `Score: ${score}`;
+    // PLAY AGAIN
+    const playAgainButton =
+        document.getElementById("playAgainButton");
 
-    const input = answerArea.querySelector("input");
-    const button = answerArea.querySelector("button");
+    if (playAgainButton) {
 
-    if (input) input.disabled = true;
-    if (button) button.disabled = true;
+        playAgainButton.addEventListener("click", startGame);
 
-    nextButton.disabled = false;
-
-}
-
-
-
-// NEXT
-nextButton.addEventListener("click", () => {
-
-    if (!answered) return;
-
-    currentQuestion++;
-
-    displayQuestion();
-
-});
-
-
-
-// SHOW RESULTS
-function showResults() {
-
-    showPage("resultsPage");
-
-    finalScore.textContent = `${score} / ${gameLength}`;
-
-    const percentage = (score / gameLength) * 100;
-
-    if (percentage >= 80) {
-        resultMessage.textContent = "Excellent work!";
     }
 
-    else if (percentage >= 50) {
-        resultMessage.textContent = "Good job! Keep practicing.";
+    // BACK TO HOME
+    const backToHome = document.getElementById("backToHome");
+    const resultHomeButton =
+        document.getElementById("resultHomeButton");
+
+    if (backToHome) {
+
+        backToHome.addEventListener("click", () => {
+            showPage("homePage");
+        });
+
     }
 
-    else {
-        resultMessage.textContent = "Keep learning and try again!";
+    if (resultHomeButton) {
+
+        resultHomeButton.addEventListener("click", () => {
+            showPage("homePage");
+        });
+
     }
 
-}
+    // LIGHT MODE SETTING
+    const themeToggle = document.getElementById("themeToggle");
 
+    function applyTheme(isLight) {
 
-// PLAY AGAIN
-document.getElementById("playAgainButton").addEventListener("click", () => {
-    startGame();
-});
+        document.body.classList.toggle("light-mode", isLight);
 
+        if (themeToggle) {
+            themeToggle.checked = isLight;
+        }
 
+        localStorage.setItem("flagQuestLightMode", String(isLight));
 
-// BACK TO HOME
-document.getElementById("backToHome").addEventListener("click", () => {
-    showPage("homePage");
-});
+    }
 
-document.getElementById("resultHomeButton").addEventListener("click", () => {
-    showPage("homePage");
-});
+    const savedTheme = localStorage.getItem("flagQuestLightMode");
 
+    applyTheme(savedTheme === "true");
 
+    if (themeToggle) {
 
-// LIGHT MODE SETTING
-const themeToggle = document.getElementById("themeToggle");
+        themeToggle.addEventListener("change", () => {
+            applyTheme(themeToggle.checked);
+        });
 
-function applyTheme(isLight) {
+    }
 
-    document.body.classList.toggle("light-mode", isLight);
-
-    themeToggle.checked = isLight;
-
-    localStorage.setItem("flagQuestLightMode", isLight);
-
-}
-
-const savedTheme = localStorage.getItem("flagQuestLightMode");
-
-applyTheme(savedTheme === "true");
-
-themeToggle.addEventListener("change", () => {
-
-    applyTheme(themeToggle.checked);
+    // INITIAL PAGE
+    if (!document.querySelector(".page.active")) {
+        showPage("homePage");
+    }
 
 });
